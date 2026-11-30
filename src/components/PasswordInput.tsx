@@ -16,7 +16,7 @@ export function PasswordInput(props: Props) {
         className="pw-toggle"
         aria-label={shown ? 'Hide password' : 'Show password'}
         aria-pressed={shown}
-        title={shown ? 'Hide password' : 'Show password'}
+        data-tip={shown ? 'Hide password' : 'Show password'}
         onClick={() => setShown((value) => !value)}
       >
         {shown ? <EyeOff size={15} /> : <Eye size={15} />}

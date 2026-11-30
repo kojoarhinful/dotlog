@@ -1,29 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ArrowUpRight,
   Check,
   Circle,
   Copy,
   Pencil,
+  RefreshCw,
   RotateCcw,
   MoreVertical,
   Trash2,
 } from 'lucide-react'
+import { messageOf } from '../lib/errors'
 import { shortDate } from '../lib/format'
-import { isStoredIcon } from '../lib/icon'
+import { isStoredIcon, shrinkIcon } from '../lib/icon'
+import { readLink } from '../lib/metadata'
 import { useStore } from '../lib/store'
 import type { Bookmark } from '../lib/types'
 import { hostOf, initialOf, tintFor } from '../lib/url'
 
-type Props = { bookmark: Bookmark }
+type Props = { bookmark: Bookmark; onRefreshAll: () => void }
 
-export function BookmarkRow({ bookmark }: Props) {
+export function BookmarkRow({ bookmark, onRefreshAll }: Props) {
   const openEdit = useStore((s) => s.openEdit)
   const remove = useStore((s) => s.remove)
   const stash = useStore((s) => s.stash)
   const restore = useStore((s) => s.restore)
   const toggleRead = useStore((s) => s.toggleRead)
+  const update = useStore((s) => s.update)
+  const copyCommit = useStore((s) => s.copyCommit)
   const notify = useStore((s) => s.notify)
   const branches = useStore((s) => s.branches)
   const setBranch = useStore((s) => s.setBranch)
@@ -39,7 +45,9 @@ export function BookmarkRow({ bookmark }: Props) {
   // Touch has no hover, so a tap walks the row up: dots, then actions.
   const [stage, setStage] = useState(0)
   const [above, setAbove] = useState(false)
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   const rowRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
   const stashRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -54,6 +62,27 @@ export function BookmarkRow({ bookmark }: Props) {
     document.addEventListener('pointerdown', close)
     return () => document.removeEventListener('pointerdown', close)
   }, [stage])
+
+  useEffect(() => {
+    if (!menu) return
+    const close = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenu(null)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenu(null)
+    }
+    const hide = () => setMenu(null)
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', onKey)
+    window.addEventListener('scroll', hide, true)
+    window.addEventListener('resize', hide)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', hide, true)
+      window.removeEventListener('resize', hide)
+    }
+  }, [menu])
 
   const host = hostOf(bookmark.url)
   const title = bookmark.title || host
@@ -88,12 +117,32 @@ export function BookmarkRow({ bookmark }: Props) {
     setStage(2)
   }
 
-  const copy = async () => {
+  /** refreshes one icon from its link, as long as the link has not changed. */
+  const refreshOne = async () => {
+    setMenu(null)
+    const current = useStore
+      .getState()
+      .bookmarks.find((item) => item.id === bookmark.id)
+    if (!current) return
+
     try {
-      await navigator.clipboard.writeText(bookmark.url)
-      notify('Remote copied')
-    } catch {
-      notify('Could not copy the remote')
+      const data = await readLink(current.url)
+      const icon = data.favicon ? await shrinkIcon(data.favicon) : ''
+      const fresh = useStore
+        .getState()
+        .bookmarks.find((item) => item.id === bookmark.id)
+      if (!fresh || fresh.url !== current.url) return
+
+      if (icon && icon !== fresh.favicon) {
+        await update(bookmark.id, { favicon: icon })
+        notify('Icon refreshed.')
+      } else if (icon) {
+        notify('That icon is already up to date.')
+      } else {
+        notify('No icon found for that site.')
+      }
+    } catch (problem) {
+      notify(messageOf(problem, 'Could not refresh that icon.'))
     }
   }
 
@@ -104,6 +153,13 @@ export function BookmarkRow({ bookmark }: Props) {
       style={{ '--tint': tint } as CSSProperties}
       data-bm={bookmark.id}
       onClick={activate}
+      onContextMenu={(event) => {
+        // right-click is desktop only, touch keeps its own flow.
+        if (!window.matchMedia('(hover: hover)').matches) return
+        event.preventDefault()
+        setStage(0)
+        setMenu({ x: event.clientX, y: event.clientY })
+      }}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return
         if (event.key === 'Enter' || event.key === ' ') {
@@ -193,7 +249,8 @@ export function BookmarkRow({ bookmark }: Props) {
           <>
             <button
               className="row-open"
-              title="Open in a new tab"
+              data-tip="Open in a new tab"
+              data-key="Enter"
               aria-label="Open in a new tab"
               onClick={open}
             >
@@ -202,7 +259,8 @@ export function BookmarkRow({ bookmark }: Props) {
             </button>
             {!bookmark.archived && (
               <button
-                title={read ? 'Mark as unreviewed' : 'Mark as reviewed'}
+                data-tip={read ? 'Mark as unreviewed' : 'Mark as reviewed'}
+                data-key="R"
                 aria-label={read ? 'Mark as unreviewed' : 'Mark as reviewed'}
                 onClick={() => void toggleRead(bookmark.id)}
               >
@@ -214,16 +272,18 @@ export function BookmarkRow({ bookmark }: Props) {
             )}
             <button
               className="row-copy"
-              title="Copy remote"
-              aria-label="Copy remote"
-              onClick={() => void copy()}
+              data-tip="Copy commit"
+              data-key="Y"
+              aria-label="Copy commit"
+              onClick={() => void copyCommit(bookmark.id)}
             >
               <Copy size={14} />
-              <span className="row-label">Copy remote</span>
+              <span className="row-label">Copy commit</span>
             </button>
             {bookmark.archived ? (
               <button
-                title="Restore commit"
+                data-tip="Restore commit"
+                data-key="S"
                 aria-label="Restore commit"
                 onClick={() => void restore(bookmark.id)}
               >
@@ -232,7 +292,8 @@ export function BookmarkRow({ bookmark }: Props) {
               </button>
             ) : (
               <button
-                title="Amend commit"
+                data-tip="Amend commit"
+                data-key="E"
                 aria-label="Amend commit"
                 onClick={() => openEdit(bookmark.id)}
               >
@@ -242,7 +303,8 @@ export function BookmarkRow({ bookmark }: Props) {
             )}
             <button
               className="danger"
-              title={bookmark.archived ? 'Delete forever' : 'Stash commit'}
+              data-tip={bookmark.archived ? 'Delete forever' : 'Stash commit'}
+              data-key={bookmark.archived ? undefined : 'S'}
               aria-label={bookmark.archived ? 'Delete forever' : 'Stash commit'}
               onClick={() => askStash(bookmark.id)}
             >
@@ -253,7 +315,7 @@ export function BookmarkRow({ bookmark }: Props) {
             </button>
             <button
               className="row-more"
-              title="Commit actions"
+              data-tip="Commit actions"
               aria-label="Commit actions"
               aria-expanded={stage === 2}
               onClick={(event) => {
@@ -266,6 +328,42 @@ export function BookmarkRow({ bookmark }: Props) {
           </>
         )}
       </div>
+
+      {menu &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="row-menu"
+            role="menu"
+            onClick={(event) => event.stopPropagation()}
+            onContextMenu={(event) => event.stopPropagation()}
+            style={{
+              left: Math.min(menu.x, window.innerWidth - 200),
+              top: Math.min(menu.y, window.innerHeight - 92),
+            }}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => void refreshOne()}
+            >
+              <RefreshCw size={14} />
+              <span>Refresh icon</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenu(null)
+                onRefreshAll()
+              }}
+            >
+              <RefreshCw size={14} />
+              <span>Refresh all icons</span>
+            </button>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }
