@@ -11,7 +11,7 @@ export function Recover() {
   const navigate = useNavigate()
 
   const [seed] = useState(readGuestSeed)
-  const [step, setStep] = useState<'email' | 'code'>('email')
+  const [step, setStep] = useState<'email' | 'code' | 'missing'>('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [challengeId, setChallengeId] = useState('')
@@ -23,13 +23,24 @@ export function Recover() {
     setBusy(true)
     setError('')
     try {
-      const data = await post<{ challengeId: string; email: string }>(
-        '/api/auth/recover',
-        { email: email.trim() },
-      )
+      const data = await post<{
+        challengeId?: string
+        email?: string
+        missing?: boolean
+      }>('/api/auth/recover', { email: email.trim() })
+
+      if (data.missing) {
+        setStep('missing')
+        return
+      }
+
+      if (!data.challengeId) {
+        setError('Could not send the reset code. Try again.')
+        return
+      }
 
       setChallengeId(data.challengeId)
-      setMasked(data.email)
+      setMasked(data.email ?? '')
       setCode('')
       setStep('code')
     } catch (problem) {
@@ -65,7 +76,9 @@ export function Recover() {
         <p className="auth-tagline">
           {step === 'email'
             ? 'Reset your password.'
-            : `We sent a code to ${masked}.`}
+            : step === 'code'
+              ? `We sent a password reset code to ${masked}.`
+              : 'No account found.'}
         </p>
 
         {step === 'email' ? (
@@ -93,10 +106,10 @@ export function Recover() {
 
             <button className="primary auth-submit" type="submit" disabled={busy}>
               {busy ? <Loader2 size={15} className="spin" /> : null}
-              Send my code
+              Send reset code
             </button>
           </form>
-        ) : (
+        ) : step === 'code' ? (
           <form
             className="auth-form"
             onSubmit={(event) => {
@@ -142,6 +155,29 @@ export function Recover() {
               Use another email
             </button>
           </form>
+        ) : (
+          <div className="auth-form">
+            <p className="auth-note">
+              We could not find an account with that email.
+            </p>
+            <button
+              className="primary auth-submit"
+              type="button"
+              onClick={() => navigate('/signup')}
+            >
+              Create an account
+            </button>
+            <button
+              type="button"
+              className="auth-alt"
+              onClick={() => {
+                setStep('email')
+                setError('')
+              }}
+            >
+              Try another email
+            </button>
+          </div>
         )}
 
         {error && <p className="field-error auth-error">{error}</p>}
