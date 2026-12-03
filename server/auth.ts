@@ -5,6 +5,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import type { D1, Env } from './db'
 import {
   fakeSalt,
+  fromBase64,
   maskEmail,
   normalizeCode,
   normalizeEmail,
@@ -16,14 +17,12 @@ import {
 } from './crypto'
 import {
   sendDeleteCode,
-  sendExistingAccount,
   sendLoginCode,
   sendRecoveryCode,
   sendSignupCode,
 } from './mail'
-import { configuredOrigin } from './origin'
 import { limited } from './rate'
-import { DEFAULT_ITERATIONS, MIN_ITERATIONS } from '../shared/kdf'
+import { DEFAULT_ITERATIONS, SALT_BYTES, validIterations } from '../shared/kdf'
 
 const SESSION_COOKIE = 'dotlog_session'
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000
@@ -32,7 +31,8 @@ const RECOVERY_MINUTES = 15
 const CODE_MINUTES = 5
 const MAX_CODE_ATTEMPTS = 5
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const MAX_ITERATIONS = 10_000_000
+const RECOVERY_LABEL = 'dotlog-recovery-auth:'
+const RECOVERY_VERSION = 'v2:'
 
 type UserRow = {
   id: string
@@ -73,10 +73,6 @@ function publicUser(user: UserRow) {
   return { id: user.id, email: user.email, name: user.name }
 }
 
-function baseUrl(env: Env, request: Request): string {
-  return configuredOrigin(env) ?? new URL(request.url).origin
-}
-
 function clientIp(c: Context<App>): string {
   return (
     c.req.header('cf-connecting-ip') ??
@@ -101,16 +97,22 @@ function keyOf(value: unknown, max = 200): string | null {
   return value
 }
 
-/**
- * The browser picks the PBKDF2 count so it can be raised later without
- * locking anyone out. Bound it so a bad or hostile client cannot store a cost
- * that makes the account unusable.
- */
+// the browser picks the count, so bound it before storing it.
 function iterationsOf(value: unknown): number | null {
   const count = typeof value === 'number' ? value : Number(value)
-  if (!Number.isInteger(count)) return null
-  if (count < MIN_ITERATIONS || count > MAX_ITERATIONS) return null
-  return count
+  return validIterations(count) ? count : null
+}
+
+// a short salt makes the hash cheap, so reject anything under 16 bytes.
+function saltOf(value: unknown): string | null {
+  const salt = keyOf(value)
+  if (!salt) return null
+  try {
+    if (fromBase64(salt).length < SALT_BYTES) return null
+  } catch {
+    return null
+  }
+  return salt
 }
 
 function text(value: unknown, max: number): string | null {
@@ -138,10 +140,10 @@ type RecoveryKeys = {
 
 /** The password material that sign up, reset, and password change all send. */
 function passwordKeys(body: Record<string, unknown>): PasswordKeys | null {
-  const authSalt = keyOf(body.authSalt)
+  const authSalt = saltOf(body.authSalt)
   const authKey = keyOf(body.authKey)
   const authIterations = iterationsOf(body.authIterations)
-  const kdfSalt = keyOf(body.kdfSalt)
+  const kdfSalt = saltOf(body.kdfSalt)
   const kdfIterations = iterationsOf(body.kdfIterations)
   const wrappedKey = keyOf(body.wrappedKey, 500)
 
@@ -152,7 +154,7 @@ function passwordKeys(body: Record<string, unknown>): PasswordKeys | null {
 }
 
 function recoveryKeys(body: Record<string, unknown>): RecoveryKeys | null {
-  const recoverySalt = keyOf(body.recoverySalt)
+  const recoverySalt = saltOf(body.recoverySalt)
   const recoveryIterations = iterationsOf(body.recoveryIterations)
   const recoveryWrappedKey = keyOf(body.recoveryWrappedKey, 500)
   const recoveryHash = keyOf(body.recoveryHash)
@@ -183,6 +185,25 @@ async function savePassword(
       userId,
     )
     .run()
+}
+
+// hash it again so a leaked row cannot be replayed as the recovery key.
+async function storeRecoveryHash(value: string): Promise<string> {
+  return RECOVERY_VERSION + (await sha256Hex(RECOVERY_LABEL + value))
+}
+
+async function matchesRecovery(
+  stored: string | null,
+  value: string,
+): Promise<boolean> {
+  if (!stored) return false
+  if (!stored.startsWith(RECOVERY_VERSION)) {
+    // codes issued before the stored hash was versioned.
+    return sameHash(value, stored)
+  }
+
+  const digest = await sha256Hex(RECOVERY_LABEL + value)
+  return sameHash(digest, stored.slice(RECOVERY_VERSION.length))
 }
 
 async function sessionUser(c: Context<App>): Promise<UserRow | null> {
@@ -310,7 +331,10 @@ async function startCode(
   const code = randomCode()
   const id = randomId()
 
-  await db.prepare('DELETE FROM login_codes WHERE userId = ?').bind(userId).run()
+  await db
+    .prepare('DELETE FROM login_codes WHERE userId = ? OR expires < ?')
+    .bind(userId, Date.now())
+    .run()
   await db
     .prepare(
       'INSERT INTO login_codes (id, userId, codeHash, expires, attempts) VALUES (?, ?, ?, ?, 0)',
@@ -395,11 +419,9 @@ authRoutes.post('/signup', async (c) => {
     return c.json({ error: 'Too many tries. Wait a few minutes.' }, 429)
   }
 
-  const url = baseUrl(c.env, c.req.raw)
   let user = await findEmail(c.env.DB, email)
 
   if (user?.authHash) {
-    await sendExistingAccount(c.env, email, `${url}/login`)
     return c.json({ existing: true })
   }
 
@@ -490,7 +512,7 @@ authRoutes.post('/signup/complete', async (c) => {
       password.kdfSalt,
       password.kdfIterations,
       password.wrappedKey,
-      recovery.recoveryHash,
+      await storeRecoveryHash(recovery.recoveryHash),
       recovery.recoverySalt,
       recovery.recoveryIterations,
       recovery.recoveryWrappedKey,
@@ -573,6 +595,14 @@ authRoutes.post('/password', requireUser, async (c) => {
 
   await savePassword(c.env.DB, user.id, keys)
 
+  // a changed password signs every other device out but keeps this one.
+  const token = getCookie(c, SESSION_COOKIE)
+  await c.env.DB.prepare(
+    'DELETE FROM auth_sessions WHERE userId = ? AND tokenHash != ?',
+  )
+    .bind(user.id, token ? await sha256Hex(token) : '')
+    .run()
+
   return c.json({ ok: true })
 })
 
@@ -632,9 +662,7 @@ authRoutes.post('/recover', async (c) => {
 
   const user = await findEmail(c.env.DB, email)
   if (!user?.authHash) {
-    // Same shape as a real account so the reply does not reveal which emails
-    // have an account. The code simply never arrives.
-    return c.json({ challengeId: randomId(), email: maskEmail(email) })
+    return c.json({ missing: true })
   }
 
   const challenge = await startCode(c.env.DB, user.id)
@@ -698,8 +726,15 @@ authRoutes.post('/recover/complete', async (c) => {
     return c.json({ error: 'That request expired. Start again.' }, 400)
   }
 
-  if (!sameHash(recoveryKey, user.recoveryHash)) {
+  if (!(await matchesRecovery(user.recoveryHash, recoveryKey))) {
     return c.json({ error: 'That recovery code is wrong.' }, 401)
+  }
+
+  // upgrade a code issued before the stored hash was versioned.
+  if (!user.recoveryHash?.startsWith(RECOVERY_VERSION)) {
+    await c.env.DB.prepare('UPDATE users SET recoveryHash = ? WHERE id = ?')
+      .bind(await storeRecoveryHash(recoveryKey), user.id)
+      .run()
   }
 
   await savePassword(c.env.DB, user.id, keys)
@@ -748,7 +783,7 @@ authRoutes.post('/recover/wipe', async (c) => {
       password.kdfSalt,
       password.kdfIterations,
       password.wrappedKey,
-      recovery.recoveryHash,
+      await storeRecoveryHash(recovery.recoveryHash),
       recovery.recoverySalt,
       recovery.recoveryIterations,
       recovery.recoveryWrappedKey,

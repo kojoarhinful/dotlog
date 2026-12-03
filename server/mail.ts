@@ -118,10 +118,10 @@ export function sendSignupCode(
 ) {
 	return deliver(env, {
 		to,
-		subject: `Your ${NAME} sign up code: ${code}`,
-		text: `Your sign up code is ${code}. It expires in ${minutes} minutes.`,
+		subject: `Finish creating your ${NAME} account`,
+		text: `Use this code to finish creating your ${NAME} account: ${code}. It expires in ${minutes} minutes.`,
 		html: layout(env, `
-      <p style="margin:0 0 20px;font-size:15px">Type this code to finish signing up:</p>
+      <p style="margin:0 0 20px;font-size:15px">Use this code to finish creating your ${NAME} account:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">The code expires in ${minutes} minutes. If you did not ask for this, ignore it.</p>
     `),
@@ -136,10 +136,10 @@ export function sendLoginCode(
 ) {
 	return deliver(env, {
 		to,
-		subject: `Your ${NAME} code: ${code}`,
-		text: `Your sign in code is ${code}. It expires in ${minutes} minutes.`,
+		subject: `Your ${NAME} sign in code`,
+		text: `Use this code to sign in to ${NAME}: ${code}. It expires in ${minutes} minutes.`,
 		html: layout(env, `
-      <p style="margin:0 0 20px;font-size:15px">Your sign in code:</p>
+      <p style="margin:0 0 20px;font-size:15px">Use this code to sign in to ${NAME}:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">The code expires in ${minutes} minutes. If you did not try to sign in, change your password.</p>
     `),
@@ -154,10 +154,10 @@ export function sendRecoveryCode(
 ) {
 	return deliver(env, {
 		to,
-		subject: `Your ${NAME} reset code: ${code}`,
-		text: `Your password reset code is ${code}. It expires in ${minutes} minutes.`,
+		subject: `Reset your ${NAME} password`,
+		text: `Use this code to reset your ${NAME} password: ${code}. It expires in ${minutes} minutes. You will also need the recovery code you saved when you signed up.`,
 		html: layout(env, `
-      <p style="margin:0 0 20px;font-size:15px">Type this code to reset your password:</p>
+      <p style="margin:0 0 20px;font-size:15px">Use this code to reset your ${NAME} password:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">The code expires in ${minutes} minutes. You will also need the recovery code you saved when you signed up.</p>
     `),
@@ -172,27 +172,12 @@ export function sendDeleteCode(
 ) {
 	return deliver(env, {
 		to,
-		subject: `Your ${NAME} deletion code: ${code}`,
-		text: `Someone asked to delete this ${NAME} account. Use ${code} to confirm. It expires in ${minutes} minutes. Do not share this code. If this was not you, change your password.`,
+		subject: `Confirm deleting your ${NAME} account`,
+		text: `Use this code to confirm deleting your ${NAME} account: ${code}. It expires in ${minutes} minutes. Do not share this code. If this was not you, change your password.`,
 		html: layout(env, `
-      <p style="margin:0 0 20px;font-size:15px">Someone asked to delete this ${NAME} account. Enter this code to confirm:</p>
+      <p style="margin:0 0 20px;font-size:15px">Use this code to confirm deleting your ${NAME} account:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">Do not share this code. It expires in ${minutes} minutes. If this was not you, change your password.</p>
-    `),
-	});
-}
-
-export function sendExistingAccount(env: Env, to: string, url: string) {
-	return deliver(env, {
-		to,
-		subject: `You already have a ${NAME} account`,
-		text: `Someone tried to sign up with this address. Sign in or reset your password:\n\n${url}`,
-		html: layout(env, `
-      <p style="margin:0 0 20px;font-size:15px">An account with this address already exists. Sign in, or reset your password.</p>
-      <p style="margin:0 0 20px">
-        <a href="${escapeHtml(url)}" style="display:inline-block;background:#6366f1;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-size:14px">Go to ${NAME}</a>
-      </p>
-      <p style="margin:0;font-size:12px;color:#6a6a6a">If this was not you, ignore it.</p>
     `),
 	});
 }

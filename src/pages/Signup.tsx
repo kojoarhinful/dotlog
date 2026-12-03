@@ -7,13 +7,13 @@ import { post } from '../lib/api'
 import { readGuestSeed } from '../lib/avatar'
 import { messageOf } from '../lib/errors'
 
-type Start = { challengeId?: string; existing?: boolean; email: string }
+type Start = { challengeId?: string; existing?: boolean; email?: string }
 
 export function Signup() {
   const navigate = useNavigate()
 
   const [seed] = useState(readGuestSeed)
-  const [step, setStep] = useState<'email' | 'code'>('email')
+  const [step, setStep] = useState<'email' | 'code' | 'existing'>('email')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [challengeId, setChallengeId] = useState('')
@@ -27,13 +27,18 @@ export function Signup() {
     try {
       const data = await post<Start>('/api/auth/signup', { email: email.trim() })
 
-      if (data.existing || !data.challengeId) {
-        setError('That email already has an account. Sign in instead.')
+      if (data.existing) {
+        setStep('existing')
+        return
+      }
+
+      if (!data.challengeId) {
+        setError('Could not start signing up. Try again.')
         return
       }
 
       setChallengeId(data.challengeId)
-      setMasked(data.email)
+      setMasked(data.email ?? '')
       setCode('')
       setStep('code')
     } catch (problem) {
@@ -69,7 +74,9 @@ export function Signup() {
         <p className="auth-tagline">
           {step === 'email'
             ? 'Sign up to keep your links.'
-            : `We sent a code to ${masked}.`}
+            : step === 'code'
+              ? `We sent a sign up code to ${masked}.`
+              : 'That email already has an account.'}
         </p>
 
         {step === 'email' ? (
@@ -97,10 +104,10 @@ export function Signup() {
 
             <button className="primary auth-submit" type="submit" disabled={busy}>
               {busy ? <Loader2 size={15} className="spin" /> : null}
-              Send my code
+              Send sign up code
             </button>
           </form>
-        ) : (
+        ) : step === 'code' ? (
           <form
             className="auth-form"
             onSubmit={(event) => {
@@ -146,16 +153,44 @@ export function Signup() {
               Use another email
             </button>
           </form>
+        ) : (
+          <div className="auth-form">
+            <p className="auth-note">
+              Sign in with that email, or reset your password if you forgot it.
+            </p>
+            <button
+              className="primary auth-submit"
+              type="button"
+              onClick={() => navigate('/login')}
+            >
+              Sign in
+            </button>
+            <Link className="auth-alt" to="/recover">
+              Reset your password
+            </Link>
+            <button
+              type="button"
+              className="auth-alt"
+              onClick={() => {
+                setStep('email')
+                setError('')
+              }}
+            >
+              Try another email
+            </button>
+          </div>
         )}
 
         {error && <p className="field-error auth-error">{error}</p>}
 
-        <div className="auth-links">
-          <Link to="/login">
-            <ArrowLeft size={13} />
-            Back to sign in
-          </Link>
-        </div>
+        {step !== 'existing' && (
+          <div className="auth-links">
+            <Link to="/login">
+              <ArrowLeft size={13} />
+              Back to sign in
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )
