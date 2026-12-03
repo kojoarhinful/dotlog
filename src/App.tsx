@@ -8,6 +8,7 @@ import {
 	Download,
 	Menu,
 	Plus,
+	RefreshCw,
 	Search as SearchIcon,
 	Upload,
 	X,
@@ -16,6 +17,7 @@ import { BookmarkDialog } from "./components/BookmarkDialog";
 import { BookmarkRow } from "./components/BookmarkRow";
 import { BranchDialog } from "./components/BranchDialog";
 import { BranchSection } from "./components/BranchSection";
+import { HeaderMenu } from "./components/HeaderMenu";
 import { Logo } from "./components/Logo";
 import { Profile } from "./components/Profile";
 import { SearchBox } from "./components/SearchBox";
@@ -224,7 +226,49 @@ export function App({ user }: { user: AuthUser }) {
 								<kbd>K</kbd>
 							</span>
 						</button>
+						<HeaderMenu
+							refreshing={icons.refreshing}
+							done={icons.done}
+							total={icons.total}
+							canRefetch={
+								ready && (icons.refreshing || bookmarks.length > 0)
+							}
+							onRefetch={() => {
+								if (icons.refreshing) icons.stop();
+								else void icons.start();
+							}}
+							onClone={openClone}
+							onPush={openPush}
+						/>
 						<Profile compact />
+						<button
+							type="button"
+							className="ghost small refetch-icons"
+							disabled={
+								!ready || (!icons.refreshing && bookmarks.length === 0)
+							}
+							aria-label={
+								icons.refreshing
+									? `Stop refetching icons, ${icons.done} of ${icons.total}`
+									: "Refetch icons"
+							}
+							data-tip={
+								icons.refreshing
+									? "Stop refetching icons"
+									: "Refetch icons"
+							}
+							onClick={() => {
+								if (icons.refreshing) icons.stop();
+								else void icons.start();
+							}}
+						>
+							{icons.refreshing ? <X size={13} /> : <RefreshCw size={13} />}
+							<span>
+								{icons.refreshing
+									? `Stop ${icons.done}/${icons.total}`
+									: "Refetch icons"}
+							</span>
+						</button>
 						<button
 							type="button"
 							className="ghost small transfer"

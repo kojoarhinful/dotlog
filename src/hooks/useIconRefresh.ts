@@ -63,6 +63,7 @@ export function useIconRefresh(userId: string) {
 		setRefreshing(true);
 		setDone(0);
 		setTotal(queue.length);
+		notify("Refetching icons...");
 
 		let changed = 0;
 		let failed = 0;

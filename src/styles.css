@@ -218,6 +218,51 @@ kbd {
 	display: block;
 }
 
+.refetch-icons {
+	flex: none;
+}
+
+.header-menu-wrap {
+	position: relative;
+	display: none;
+}
+.header-more {
+	width: 34px;
+	padding: 0;
+}
+.header-menu {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	z-index: 60;
+	min-width: 184px;
+	padding: 4px;
+	border: 1px solid #3a3a3a;
+	border-radius: 10px;
+	background: #262626;
+	box-shadow: 0 18px 40px -16px var(--sh);
+}
+.header-menu button {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	height: 36px;
+	padding: 0 10px;
+	border-radius: 6px;
+	color: var(--soft);
+	font-size: 13px;
+	text-align: left;
+}
+.header-menu button:hover {
+	background: var(--bg3);
+	color: var(--text);
+}
+.header-menu button:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
 .brand {
 	display: flex;
 	align-items: center;
@@ -1856,6 +1901,13 @@ kbd {
 		grid-template-columns: 180px minmax(0, 1fr);
 		column-gap: 32px;
 	}
+	.top-actions .refetch-icons {
+		width: 34px;
+		padding: 0;
+	}
+	.top-actions .refetch-icons span {
+		display: none;
+	}
 }
 
 @media (max-width: 720px) {
@@ -1909,9 +1961,15 @@ kbd {
 		flex: none;
 		margin-left: auto;
 	}
-	/* on phones the top row is just the avatar; clone and push stay on desktop. */
+	/* on phones the top row is the avatar and the actions menu; clone and push live in that menu. */
 	.top-actions .transfer {
 		display: none;
+	}
+	.top-actions .refetch-icons {
+		display: none;
+	}
+	.header-menu-wrap {
+		display: block;
 	}
 	/* The dock search replaces the field in the header on phones. */
 	.search-trigger {
