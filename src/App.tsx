@@ -5,10 +5,11 @@ import {
 	Bookmark as BookmarkIcon,
 	CheckCircle2,
 	Circle,
+	Download,
 	Menu,
 	Plus,
-	RefreshCw,
 	Search as SearchIcon,
+	Upload,
 	X,
 } from "lucide-react";
 import { BookmarkDialog } from "./components/BookmarkDialog";
@@ -18,6 +19,7 @@ import { BranchSection } from "./components/BranchSection";
 import { Logo } from "./components/Logo";
 import { Profile } from "./components/Profile";
 import { SearchBox } from "./components/SearchBox";
+import { TransferDialog } from "./components/TransferDialog";
 import { useIconRefresh } from "./hooks/useIconRefresh";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { useScrollLock } from "./hooks/useScrollLock";
@@ -57,6 +59,7 @@ export function App({ user }: { user: AuthUser }) {
 		searchOpen,
 		dialog,
 		branchDialog,
+		transfer,
 		toast,
 	} = useStore(
 		useShallow((s) => ({
@@ -68,6 +71,7 @@ export function App({ user }: { user: AuthUser }) {
 			searchOpen: s.searchOpen,
 			dialog: s.dialog,
 			branchDialog: s.branchDialog,
+			transfer: s.transfer,
 			toast: s.toast,
 		})),
 	);
@@ -80,6 +84,8 @@ export function App({ user }: { user: AuthUser }) {
 		setBranch,
 		openAdd,
 		openSearch,
+		openClone,
+		openPush,
 		clearToast,
 	} = useStore(
 		useShallow((s) => ({
@@ -90,6 +96,8 @@ export function App({ user }: { user: AuthUser }) {
 			setBranch: s.setBranch,
 			openAdd: s.openAdd,
 			openSearch: s.openSearch,
+			openClone: s.openClone,
+			openPush: s.openPush,
 			clearToast: s.clearToast,
 		})),
 	);
@@ -99,7 +107,9 @@ export function App({ user }: { user: AuthUser }) {
 	const icons = useIconRefresh(user.id);
 
 	useKeyboardShortcuts();
-	useScrollLock(!!dialog || !!branchDialog || searchOpen || menuOpen);
+	useScrollLock(
+		!!dialog || !!branchDialog || !!transfer || searchOpen || menuOpen,
+	);
 
 	useEffect(() => {
 		reset();
@@ -189,7 +199,7 @@ export function App({ user }: { user: AuthUser }) {
 					<div className="top-left">
 						<button
 							className="menu-btn"
-							title="Menu"
+							data-tip="Menu"
 							aria-label="Open menu"
 							onClick={() => setMenuOpen(true)}
 						>
@@ -217,33 +227,28 @@ export function App({ user }: { user: AuthUser }) {
 						<Profile compact />
 						<button
 							type="button"
-							className="ghost small refresh-icons"
-							disabled={!ready || (!icons.refreshing && bookmarks.length === 0)}
-							aria-label={
-								icons.refreshing
-									? `Stop refetching icons, ${icons.done} of ${icons.total}`
-									: "Refetch icons"
-							}
-							title={
-								icons.refreshing
-									? "Stop refetching icons"
-									: "Refetch every commit's icon"
-							}
-							onClick={() => {
-								if (icons.refreshing) icons.stop();
-								else void icons.start();
-							}}
+							className="ghost small transfer"
+							aria-label="Clone commits"
+							data-tip="Clone commits"
+							onClick={openClone}
 						>
-							{icons.refreshing ? <X size={13} /> : <RefreshCw size={13} />}
-							<span>
-								{icons.refreshing
-									? `Stop ${icons.done}/${icons.total}`
-									: "Refetch icons"}
-							</span>
+							<Download size={13} />
+							<span>Clone</span>
+						</button>
+						<button
+							type="button"
+							className="ghost small transfer"
+							aria-label="Push commits"
+							data-tip="Push commits"
+							onClick={openPush}
+						>
+							<Upload size={13} />
+							<span>Push</span>
 						</button>
 						<button
 							className="add-btn"
-							title="New commit (C)"
+							data-tip="New commit"
+							data-key="C"
 							onClick={() => openAdd()}
 						>
 							<Plus size={15} />
@@ -280,7 +285,7 @@ export function App({ user }: { user: AuthUser }) {
 							</button>
 						</div>
 
-						<div className="side-section">Status</div>
+						<div className="side-section">Filters</div>
 						<nav className="side-nav" aria-label="Filters">
 							{TABS.map(({ id, label: name, icon: Icon }) => (
 								<button
@@ -356,7 +361,11 @@ export function App({ user }: { user: AuthUser }) {
 						) : (
 							<div className="rows">
 								{visible.map((bookmark) => (
-									<BookmarkRow key={bookmark.id} bookmark={bookmark} />
+									<BookmarkRow
+										key={bookmark.id}
+										bookmark={bookmark}
+										onRefreshAll={() => void icons.start()}
+									/>
 								))}
 							</div>
 						)}
@@ -391,7 +400,8 @@ export function App({ user }: { user: AuthUser }) {
 				<button
 					className="dock-search"
 					aria-label="Search commits"
-					title="Search commits"
+					data-tip="Search commits"
+					data-key="/"
 					onClick={openSearch}
 				>
 					<SearchIcon size={20} />
@@ -400,7 +410,8 @@ export function App({ user }: { user: AuthUser }) {
 
 			<button
 				className="mobile-commit"
-				title="New commit"
+				data-tip="New commit"
+				data-key="C"
 				aria-label="New commit"
 				onClick={() => openAdd()}
 			>
@@ -419,6 +430,8 @@ export function App({ user }: { user: AuthUser }) {
 					}`}
 				/>
 			)}
+
+			{transfer && <TransferDialog />}
 
 			{toast && (
 				<button className="toast" onClick={clearToast} key={toast.id}>

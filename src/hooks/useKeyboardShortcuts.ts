@@ -46,7 +46,8 @@ export function useKeyboardShortcuts() {
 				return;
 			}
 
-			if (typing || s.dialog || s.branchDialog || s.searchOpen) return;
+			if (typing || s.dialog || s.branchDialog || s.searchOpen || s.transfer)
+				return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 
 			if (event.key === "?") {
@@ -83,6 +84,16 @@ export function useKeyboardShortcuts() {
 			if (key === "j" || key === "k") {
 				event.preventDefault();
 				moveFocus(key === "j" ? 1 : -1, row);
+				return;
+			}
+
+			// y works without a focused row, so it always copies something.
+			if (key === "y") {
+				event.preventDefault();
+				const id =
+					row?.dataset.bm ??
+					document.querySelector<HTMLElement>(".row[data-bm]")?.dataset.bm;
+				if (id) void s.copyCommit(id);
 				return;
 			}
 
