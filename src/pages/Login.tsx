@@ -70,7 +70,7 @@ export function Login() {
 				<p className="auth-tagline">
 					{step === "password"
 						? "Sign in to your log."
-						: `We sent a code to ${masked}.`}
+						: `We sent a sign in code to ${masked}.`}
 				</p>
 
 				{step === "password" ? (
@@ -114,7 +114,7 @@ export function Login() {
 							disabled={busy}
 						>
 							{busy ? <Loader2 size={15} className="spin" /> : null}
-							Continue
+							Send sign in code
 						</button>
 					</form>
 				) : (

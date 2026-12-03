@@ -9,7 +9,8 @@
 
 import {
   DEFAULT_ITERATIONS,
-  MIN_ITERATIONS,
+  SALT_BYTES,
+  validIterations,
 } from '../../shared/kdf'
 
 export { DEFAULT_ITERATIONS }
@@ -47,11 +48,28 @@ function concat(
 }
 
 export function generateSalt(): string {
-  return toBase64(crypto.getRandomValues(new Uint8Array(16)))
+  return toBase64(crypto.getRandomValues(new Uint8Array(SALT_BYTES)))
 }
 
 export function generateDataKey(): Uint8Array<ArrayBuffer> {
   return crypto.getRandomValues(new Uint8Array(32))
+}
+
+// the server picks these, so bound them before deriving anything.
+function checkKdfSettings(iterations: number, salt: string): void {
+  if (!validIterations(iterations)) {
+    throw new Error('This device will not accept those key settings.')
+  }
+
+  let size = 0
+  try {
+    size = fromBase64(salt).length
+  } catch {
+    size = 0
+  }
+  if (size < SALT_BYTES) {
+    throw new Error('This device will not accept those key settings.')
+  }
 }
 
 export async function deriveKek(
@@ -59,10 +77,8 @@ export async function deriveKek(
   salt: string,
   iterations = DEFAULT_ITERATIONS,
 ): Promise<CryptoKey> {
-  // A hostile server could try to make the browser derive a cheap key.
-  if (!Number.isInteger(iterations) || iterations < MIN_ITERATIONS) {
-    throw new Error('This device will not accept those key settings.')
-  }
+  // a hostile server could try to make the browser derive a cheap key.
+  checkKdfSettings(iterations, salt)
 
   const material = await crypto.subtle.importKey(
     'raw',
@@ -95,9 +111,7 @@ export async function deriveAuthKey(
   salt: string,
   iterations = DEFAULT_ITERATIONS,
 ): Promise<string> {
-  if (!Number.isInteger(iterations) || iterations < MIN_ITERATIONS) {
-    throw new Error('This device will not accept those key settings.')
-  }
+  checkKdfSettings(iterations, salt)
 
   const material = await crypto.subtle.importKey(
     'raw',
