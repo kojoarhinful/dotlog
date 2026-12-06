@@ -4,7 +4,7 @@
 
 [dotlog.tryapp.workers.dev](https://dotlog.tryapp.workers.dev)
 
-<img src="public/screenshot.png" alt="Dotlog screenshot" width="700" />
+<img src="public/screenshot2.png" alt="Dotlog screenshot" width="700" />
 
 </div>
 
