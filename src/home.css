@@ -143,8 +143,8 @@
 .home .h-6 {
 	height: 1.5rem;
 }
-.home .min-h-\[86vh\] {
-	min-height: 86vh;
+.home .min-h-\[52vh\] {
+	min-height: 52vh;
 }
 .home .w-6 {
 	width: 1.5rem;
@@ -224,14 +224,14 @@
 .home .pb-10 {
 	padding-bottom: 2.5rem;
 }
-.home .pb-24 {
-	padding-bottom: 6rem;
+.home .pb-28 {
+	padding-bottom: 7rem;
 }
 .home .pb-32 {
 	padding-bottom: 8rem;
 }
-.home .pt-20 {
-	padding-top: 5rem;
+.home .pt-10 {
+	padding-top: 2.5rem;
 }
 .home .pt-6 {
 	padding-top: 1.5rem;
@@ -242,27 +242,14 @@
 .home .text-center {
 	text-align: center;
 }
-.home .font-jakarta {
-	font-family:
-		Plus Jakarta Sans,
-		system-ui,
-		sans-serif;
-}
 .home .font-mono {
 	font-family:
-		Geist Mono,
+		Reddit Mono,
 		ui-monospace,
 		monospace;
 }
-.home .font-round {
-	font-family: Fredoka, system-ui, sans-serif;
-}
-.home .text-\[clamp\(2\.2rem\2c 5\.5vw\2c 4\.25rem\)\] {
-	font-size: clamp(2.2rem, 5.5vw, 4.25rem);
-}
-.home .text-base {
-	font-size: 1rem;
-	line-height: 1.5rem;
+.home .text-\[clamp\(1\.8rem\2c 4\.2vw\2c 3\.2rem\)\] {
+	font-size: clamp(1.8rem, 4.2vw, 3.2rem);
 }
 .home .text-sm {
 	font-size: 0.875rem;
@@ -276,8 +263,8 @@
 	font-size: 0.75rem;
 	line-height: 1rem;
 }
-.home .font-extrabold {
-	font-weight: 800;
+.home .font-bold {
+	font-weight: 700;
 }
 .home .font-medium {
 	font-weight: 500;
@@ -285,8 +272,8 @@
 .home .font-semibold {
 	font-weight: 600;
 }
-.home .leading-\[1\.02\] {
-	line-height: 1.02;
+.home .leading-\[1\.08\] {
+	line-height: 1.08;
 }
 .home .leading-relaxed {
 	line-height: 1.625;
@@ -336,7 +323,10 @@
 	scrollbar-width: thin;
 }
 .home {
-	font-family: Fredoka, system-ui, sans-serif;
+	font-family:
+		Reddit Mono,
+		ui-monospace,
+		monospace;
 	font-size: 16px;
 	line-height: 1.5;
 	color: #fff8ec;
@@ -366,21 +356,33 @@
 .home .tile-shadow {
 	filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.28));
 }
+.home .shot-frame {
+	overflow: hidden;
+	border-radius: 16px;
+}
+.home .shot-frame img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
 .home .words {
 	container-type: inline-size;
 }
 .home .intro {
 	--col: calc(100cqw / 2 - 12px);
 	padding-left: calc(
-		(var(--col) - min(230px, var(--col))) /
-		2 +
-		min(230px, var(--col)) *
-		0.05
+		(var(--col) - min(230px, var(--col))) / 2 + min(230px, var(--col)) * 0.05
 	);
 }
 @media (min-width: 768px) {
 	.home .intro {
 		--col: calc(100cqw / 3 - 16px);
+	}
+}
+@media (max-width: 639px) {
+	.home .hero {
+		min-height: 42vh;
+		padding-bottom: 1rem;
 	}
 }
 .home :focus-visible {
@@ -393,21 +395,13 @@
 	color: rgb(255 248 236 / var(--tw-text-opacity, 1));
 }
 @media (min-width: 640px) {
-	.home .sm\:text-lg {
-		font-size: 1.125rem;
-		line-height: 1.75rem;
+	.home .sm\:text-base {
+		font-size: 1rem;
+		line-height: 1.5rem;
 	}
 }
 @media (min-width: 768px) {
 	.home .md\:grid-cols-3 {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
-
-/* On phones the hero needs less room before the next section. */
-@media (max-width: 639px) {
-	.home .hero {
-		min-height: 72vh;
-		padding-bottom: 3rem;
 	}
 }

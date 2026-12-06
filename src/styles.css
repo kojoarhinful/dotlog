@@ -16,10 +16,9 @@
 	--red: #ef4444;
 	--xhov: #3a2a2a;
 	--sh: rgba(0, 0, 0, 0.5);
-	--mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-	--sans:
-		"National Park", Inter, system-ui, -apple-system, "Segoe UI", Roboto,
-		sans-serif;
+	--mono:
+		"Reddit Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--sans: var(--mono);
 }
 
 * {
@@ -672,7 +671,11 @@ kbd {
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	scrollbar-gutter: stable;
-	-webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+	-webkit-mask-image: linear-gradient(
+		to bottom,
+		#000 calc(100% - 26px),
+		transparent
+	);
 	mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
 
@@ -2382,7 +2385,7 @@ kbd {
 	overflow-y: auto;
 	background: var(--bg);
 	color: #fff8ec;
-	font-family: Fredoka, system-ui, sans-serif;
+	font-family: var(--sans);
 	line-height: 1.65;
 	-webkit-font-smoothing: antialiased;
 }
@@ -2431,7 +2434,7 @@ kbd {
 }
 .doc-page h1 {
 	margin: 0;
-	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+	font-family: var(--sans);
 	font-weight: 800;
 	font-size: clamp(2rem, 6vw, 2.75rem);
 	letter-spacing: -0.03em;

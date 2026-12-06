@@ -12,7 +12,7 @@ const folders = [
 		front: "#FFE45C",
 		rotate: -8,
 		name: "commit",
-		copy: "one paste, one commit.",
+		copy: "a link you keep.",
 	},
 	{
 		icon: "i-remote",
@@ -354,20 +354,18 @@ export function Home() {
 				<header className="px-6 pt-6">
 					<div className="flex items-center justify-center gap-1">
 						<Logo className="h-6 w-6" />
-						<span className="font-round font-medium tracking-tight text-xl">
-							{BRAND}
-						</span>
+						<span className="font-medium tracking-tight text-xl">{BRAND}</span>
 					</div>
 				</header>
 
-				<section className="hero min-h-[86vh] flex flex-col items-center justify-center text-center px-6 pt-20 pb-24">
-					<h1 className="font-jakarta font-extrabold logo tracking-tight leading-[1.02] max-w-4xl text-[clamp(2.2rem,5.5vw,4.25rem)]">
+				<section className="hero min-h-[52vh] flex flex-col items-center justify-center text-center px-6 pt-10 pb-10">
+					<h1 className="logo font-bold tracking-tight leading-[1.08] max-w-4xl text-[clamp(1.8rem,4.2vw,3.2rem)]">
 						Treat your bookmarks
 						<br />
 						like source code.
 					</h1>
-					<p className="mt-4 font-mono text-base sm:text-lg text-dim">
-						A Git-inspired way to manage bookmarks.
+					<p className="mt-4 font-mono text-sm sm:text-base text-dim">
+						A git-inspired way to manage bookmarks.
 					</p>
 					<Link
 						to="/log"
@@ -377,8 +375,26 @@ export function Home() {
 					</Link>
 				</section>
 
+				<section className="px-6 pb-28">
+					<div className="mx-auto max-w-5xl">
+						<div className="shot-frame">
+							<img
+								src="/screenshot2.png"
+								alt="Dotlog showing saved links as commits, grouped into branches"
+								width={1502}
+								height={1040}
+								loading="lazy"
+								decoding="async"
+							/>
+						</div>
+						<p className="mt-5 text-center font-mono text-xs text-dim">
+							don't know what git is? well, this might not be for you :)
+						</p>
+					</div>
+				</section>
+
 				<section className="words max-w-5xl mx-auto px-6 pt-8 pb-32">
-					<p className="intro font-mono text-base sm:text-lg text-paper/80 max-w-2xl leading-relaxed">
+					<p className="intro font-mono text-sm sm:text-base text-paper/80 max-w-2xl leading-relaxed">
 						The UI borrows git's words on purpose. Nothing is really version
 						controlled, it just feels better than "add bookmark".
 					</p>
@@ -453,7 +469,7 @@ export function Home() {
 							>
 								open source
 							</a>
-							. &copy; 2026 {BRAND}. All rights reserved. Read on{" "}
+							. &copy; 2026 {BRAND}. MIT licensed. Read on{" "}
 							<Link
 								to="/terms"
 								className="underline underline-offset-4 decoration-dashed hover:text-paper"
