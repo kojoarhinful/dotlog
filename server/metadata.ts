@@ -22,7 +22,7 @@ const MAX_ICON_BYTES = 64_000
 const MAX_ICON_CANDIDATES = 4
 const PAGE_AGENT = 'Mozilla/5.0 (compatible; BookmarksBot/1.0)'
 const ICON_ACCEPT =
-  'image/png,image/jpeg,image/gif,image/webp,image/x-icon,image/vnd.microsoft.icon'
+  'image/png,image/jpeg,image/gif,image/webp,image/x-icon,image/vnd.microsoft.icon,image/svg+xml'
 
 const NAMED: Record<string, string> = {
   amp: '&',
@@ -251,8 +251,13 @@ function imageType(bytes: Uint8Array): string | null {
   return null
 }
 
+/** Svg has no magic bytes, so read the start as text and look for the root tag. */
+function isSvg(bytes: Uint8Array): boolean {
+  const head = new TextDecoder().decode(bytes.subarray(0, 1024)).trimStart()
+  return head.startsWith('<') && /<svg[\s>]/i.test(head)
+}
+
 async function readIcon(response: Response): Promise<string | null> {
-  if ((response.headers.get('content-type') ?? '').includes('svg')) return null
   if (!response.body) return null
 
   const declared = Number(response.headers.get('content-length') ?? '')
@@ -288,7 +293,7 @@ async function readIcon(response: Response): Promise<string | null> {
     offset += chunk.byteLength
   }
 
-  const type = imageType(bytes)
+  const type = imageType(bytes) ?? (isSvg(bytes) ? 'image/svg+xml' : null)
   if (!type) return null
   return `data:${type};base64,${toBase64(bytes)}`
 }
