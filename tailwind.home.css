@@ -60,13 +60,29 @@
 	filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.28));
 }
 
+.home .shot-frame {
+	overflow: hidden;
+	border-radius: 16px;
+}
+
+.home .shot-frame img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
 .home .words {
 	container-type: inline-size;
 }
 
 .home .intro {
 	--col: calc((100cqw - 24px) / 2);
-	padding-left: calc((var(--col) - min(230px, var(--col))) / 2 + min(230px, var(--col)) * 0.05);
+	padding-left: calc(
+		(var(--col) - min(230px, var(--col))) /
+		2 +
+		min(230px, var(--col)) *
+		0.05
+	);
 }
 
 @media (min-width: 768px) {
