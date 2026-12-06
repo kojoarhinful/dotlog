@@ -28,7 +28,7 @@
 }
 
 .home {
-	font-family: Fredoka, system-ui, sans-serif;
+	font-family: "Reddit Mono", ui-monospace, monospace;
 	font-size: 16px;
 	line-height: 1.5;
 	color: #fff8ec;
@@ -78,8 +78,8 @@
 /* On phones the hero needs less room before the next section. */
 @media (max-width: 639px) {
 	.home .hero {
-		min-height: 72vh;
-		padding-bottom: 3rem;
+		min-height: 42vh;
+		padding-bottom: 1rem;
 	}
 }
 
