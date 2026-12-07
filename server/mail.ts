@@ -32,14 +32,13 @@ function layout(env: Env, body: string): string {
 	const origin = configuredOrigin(env) ?? DEFAULT_ORIGIN;
 	const logo = `${origin}/logo.png`;
 	return `
-    <style>@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500&display=swap");</style>
     <div style="background:#1b1b1b;padding:32px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#ececec">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px">
         <tr>
           <td style="padding:0 8px 0 0;vertical-align:middle">
             <img src="${logo}" width="24" height="24" alt="${NAME}" style="display:block;border:0">
           </td>
-          <td style="vertical-align:middle;font-family:'Fredoka','Trebuchet MS',Verdana,sans-serif;font-size:18px;font-weight:500;color:#f2f2f2">${NAME}</td>
+          <td style="vertical-align:middle;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;font-weight:500;color:#f2f2f2">${NAME}</td>
         </tr>
       </table>
       ${body}
@@ -120,11 +119,14 @@ export function sendSignupCode(
 		to,
 		subject: `Finish creating your ${NAME} account`,
 		text: `Use this code to finish creating your ${NAME} account: ${code}. It expires in ${minutes} minutes.`,
-		html: layout(env, `
+		html: layout(
+			env,
+			`
       <p style="margin:0 0 20px;font-size:15px">Use this code to finish creating your ${NAME} account:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">The code expires in ${minutes} minutes. If you did not ask for this, ignore it.</p>
-    `),
+    `,
+		),
 	});
 }
 
@@ -138,11 +140,14 @@ export function sendLoginCode(
 		to,
 		subject: `Your ${NAME} sign in code`,
 		text: `Use this code to sign in to ${NAME}: ${code}. It expires in ${minutes} minutes.`,
-		html: layout(env, `
+		html: layout(
+			env,
+			`
       <p style="margin:0 0 20px;font-size:15px">Use this code to sign in to ${NAME}:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">The code expires in ${minutes} minutes. If you did not try to sign in, change your password.</p>
-    `),
+    `,
+		),
 	});
 }
 
@@ -156,11 +161,14 @@ export function sendRecoveryCode(
 		to,
 		subject: `Reset your ${NAME} password`,
 		text: `Use this code to reset your ${NAME} password: ${code}. It expires in ${minutes} minutes. You will also need the recovery code you saved when you signed up.`,
-		html: layout(env, `
+		html: layout(
+			env,
+			`
       <p style="margin:0 0 20px;font-size:15px">Use this code to reset your ${NAME} password:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">The code expires in ${minutes} minutes. You will also need the recovery code you saved when you signed up.</p>
-    `),
+    `,
+		),
 	});
 }
 
@@ -174,10 +182,13 @@ export function sendDeleteCode(
 		to,
 		subject: `Confirm deleting your ${NAME} account`,
 		text: `Use this code to confirm deleting your ${NAME} account: ${code}. It expires in ${minutes} minutes. Do not share this code. If this was not you, change your password.`,
-		html: layout(env, `
+		html: layout(
+			env,
+			`
       <p style="margin:0 0 20px;font-size:15px">Use this code to confirm deleting your ${NAME} account:</p>
       ${codeBlock(code)}
       <p style="margin:0;font-size:12px;color:#6a6a6a">Do not share this code. It expires in ${minutes} minutes. If this was not you, change your password.</p>
-    `),
+    `,
+		),
 	});
 }
