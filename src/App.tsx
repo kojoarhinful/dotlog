@@ -419,10 +419,19 @@ export function App({ user }: { user: AuthUser }) {
 			</div>
 
 			<div className="mobile-dock">
+				<button
+					className="dock-search"
+					aria-label="Search commits"
+					data-tip="Search commits"
+					data-key="/"
+					onClick={openSearch}
+				>
+					<SearchIcon size={20} />
+				</button>
 				<nav className="mobile-tabs" aria-label="Filters">
+					<span className="tab-glider" aria-hidden="true" />
 					{TABS.map(({ id, label: name, icon: Icon }) => {
 						const active = !branch && filter === id;
-						const count = counts[id];
 						return (
 							<button
 								key={id}
@@ -435,7 +444,6 @@ export function App({ user }: { user: AuthUser }) {
 							>
 								<span className="tab-icon">
 									<Icon size={20} />
-									{count > 0 && <span className="tab-count">{count}</span>}
 								</span>
 								<span className="tab-label">{name}</span>
 							</button>
@@ -443,25 +451,15 @@ export function App({ user }: { user: AuthUser }) {
 					})}
 				</nav>
 				<button
-					className="dock-search"
-					aria-label="Search commits"
-					data-tip="Search commits"
-					data-key="/"
-					onClick={openSearch}
+					className="mobile-commit"
+					data-tip="New commit"
+					data-key="C"
+					aria-label="New commit"
+					onClick={() => openAdd()}
 				>
-					<SearchIcon size={20} />
+					<Plus size={22} />
 				</button>
 			</div>
-
-			<button
-				className="mobile-commit"
-				data-tip="New commit"
-				data-key="C"
-				aria-label="New commit"
-				onClick={() => openAdd()}
-			>
-				<Plus size={20} />
-			</button>
 
 			<SearchBox />
 
