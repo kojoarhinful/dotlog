@@ -2,17 +2,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
 	Archive,
-	Bookmark as BookmarkIcon,
-	CheckCircle2,
-	Circle,
+	CircleCheckBig,
+	CircleDashed,
 	Download,
 	Menu,
 	Plus,
 	RefreshCw,
+	Rows3,
 	Search as SearchIcon,
 	Upload,
 	X,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { BookmarkDialog } from "./components/BookmarkDialog";
 import { BookmarkRow } from "./components/BookmarkRow";
 import { BranchDialog } from "./components/BranchDialog";
@@ -31,10 +32,10 @@ import { LOCKUP } from "./lib/brand";
 import { useStore } from "./lib/store";
 import type { Filter } from "./lib/store";
 
-const TABS: { id: Filter; label: string; icon: typeof BookmarkIcon }[] = [
-	{ id: "all", label: "All commits", icon: BookmarkIcon },
-	{ id: "unread", label: "Unreviewed", icon: Circle },
-	{ id: "read", label: "Reviewed", icon: CheckCircle2 },
+const TABS: { id: Filter; label: string; icon: LucideIcon }[] = [
+	{ id: "all", label: "All commits", icon: Rows3 },
+	{ id: "unread", label: "Unreviewed", icon: CircleDashed },
+	{ id: "read", label: "Reviewed", icon: CircleCheckBig },
 	{ id: "stashed", label: "Stashed", icon: Archive },
 ];
 

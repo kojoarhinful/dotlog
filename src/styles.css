@@ -423,10 +423,10 @@ kbd {
 }
 .side-nav button svg {
 	flex: none;
-	color: var(--muted);
+	color: #4a80e8;
 }
 .side-nav button.act svg {
-	color: var(--text);
+	color: #4a80e8;
 }
 .side-count {
 	margin-left: auto;
