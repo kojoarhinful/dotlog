@@ -9,7 +9,7 @@
 </div>
 
 An open-source bookmark manager for developers who like things organized.
-Save links as commits, organize them into branches, and stop losing them in 40 open tabs.
+Keep your links in one place, so you can stop losing them in 40 open tabs.
 
 #### Why you'll like it
 
