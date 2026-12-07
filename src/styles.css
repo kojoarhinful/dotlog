@@ -2422,7 +2422,8 @@ kbd {
 	overflow-y: auto;
 	background: var(--bg);
 	color: #fff8ec;
-	font-family: var(--sans);
+	font-family:
+		system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 	line-height: 1.65;
 	-webkit-font-smoothing: antialiased;
 }
@@ -2449,6 +2450,7 @@ kbd {
 	justify-content: center;
 	gap: 4px;
 	color: #fff8ec;
+	font-family: var(--mono);
 	text-decoration: none;
 }
 .doc-page .doc-nav span {
@@ -2471,7 +2473,7 @@ kbd {
 }
 .doc-page h1 {
 	margin: 0;
-	font-family: var(--sans);
+	font-family: var(--mono);
 	font-weight: 800;
 	font-size: clamp(2rem, 6vw, 2.75rem);
 	letter-spacing: -0.03em;
@@ -2486,6 +2488,7 @@ kbd {
 }
 .doc-page h2 {
 	margin: 34px 0 8px;
+	font-family: var(--mono);
 	font-size: 19px;
 	font-weight: 600;
 	line-height: 1.3;
