@@ -13,6 +13,9 @@ Save links as commits, organize them into branches, and stop losing them in 40 o
 
 #### Why you'll like it
 
+- Save links as commits, group them into branches, and nest branches
+- Stash a link for later, mark it reviewed, or amend it
+- Clone your log to HTML or JSON, and push a browser export or a dotlog backup
 - Keyboard-driven, so you can do most things without touching the mouse
 - Saved links are encrypted in the browser. The server only stores ciphertext.
 - Sign in with your password, confirmed by a code sent to your email
