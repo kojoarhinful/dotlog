@@ -432,6 +432,7 @@ export function App({ user }: { user: AuthUser }) {
 					<span className="tab-glider" aria-hidden="true" />
 					{TABS.map(({ id, label: name, icon: Icon }) => {
 						const active = !branch && filter === id;
+						const count = counts[id];
 						return (
 							<button
 								key={id}
@@ -444,6 +445,7 @@ export function App({ user }: { user: AuthUser }) {
 							>
 								<span className="tab-icon">
 									<Icon size={20} />
+									{count > 0 && <span className="tab-count">{count}</span>}
 								</span>
 								<span className="tab-label">{name}</span>
 							</button>

@@ -2204,6 +2204,10 @@ kbd {
 		place-items: center;
 		transition: transform 160ms ease;
 	}
+	.tab-icon svg {
+		position: relative;
+		z-index: 1;
+	}
 	.tab-label {
 		position: absolute;
 		width: 1px;
@@ -2211,6 +2215,23 @@ kbd {
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
+	}
+	.tab-count {
+		position: absolute;
+		top: -6px;
+		right: -11px;
+		z-index: 0;
+		min-width: 15px;
+		height: 15px;
+		padding: 0 4px;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, 0.12);
+		color: var(--soft);
+		font-family: var(--mono);
+		font-size: 9px;
+		font-weight: 600;
+		line-height: 15px;
+		text-align: center;
 	}
 	.dock-search {
 		display: grid;
