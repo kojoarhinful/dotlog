@@ -326,7 +326,7 @@ export function Profile({ compact = false }: { compact?: boolean }) {
 							target="_blank"
 							rel="noopener"
 						>
-							Terms
+							Give the terms a read
 						</a>
 
 						{error && <p className="field-error">{error}</p>}

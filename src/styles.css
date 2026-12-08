@@ -1859,7 +1859,7 @@ kbd {
 }
 .profile-terms {
 	align-self: flex-start;
-	margin-top: 4px;
+	margin-top: 10px;
 	font-size: 12px;
 	color: var(--faint);
 	text-decoration: underline;
