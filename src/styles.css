@@ -716,6 +716,12 @@ kbd {
 	);
 	mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
 }
+/* The bottom fade would cut off a row menu on a short list. */
+.main:has(.row.show-acts),
+.main:has(.row-side.confirm) {
+	-webkit-mask-image: none;
+	mask-image: none;
+}
 
 .collection-head {
 	position: sticky;
@@ -2379,7 +2385,13 @@ kbd {
 	:is(button, a, input, textarea, select) {
 		touch-action: manipulation;
 	}
-	/* Touch shows the dots only; the actions open as a small menu. */
+}
+
+/* Sidebar actions collapse into the dots on touch screens and narrow widths. */
+@media (pointer: coarse), (max-width: 720px) {
+	.branch-more {
+		display: grid;
+	}
 	.branch-row:hover .branch-acts,
 	.branch-row:focus-within .branch-acts {
 		opacity: 0;
@@ -2430,9 +2442,6 @@ kbd {
 	}
 	.branch-label {
 		display: inline;
-	}
-	.branch-row.act .branch-more {
-		display: grid;
 	}
 }
 
