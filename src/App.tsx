@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
 	Archive,
@@ -106,6 +106,10 @@ export function App({ user }: { user: AuthUser }) {
 	);
 
 	const lastRow = useRef<string | null>(null);
+	const pageRef = useRef<HTMLDivElement>(null);
+	const mainRef = useRef<HTMLElement>(null);
+	const scrollPositions = useRef(new Map<string, number>());
+	const viewKey = `${branch ?? "all"}:${filter}`;
 	const [menuOpen, setMenuOpen] = useState(false);
 	const icons = useIconRefresh(user.id);
 
@@ -118,6 +122,20 @@ export function App({ user }: { user: AuthUser }) {
 		reset();
 		void load(user.id);
 	}, [load, reset, user.id]);
+
+	// Each filter and branch keeps its own place in the list.
+	const activeScroll = () =>
+		window.innerWidth <= 720 ? pageRef.current : mainRef.current;
+
+	useLayoutEffect(() => {
+		const el = activeScroll();
+		if (el) el.scrollTop = scrollPositions.current.get(viewKey) ?? 0;
+	}, [viewKey]);
+
+	const rememberScroll = () => {
+		const el = activeScroll();
+		if (el) scrollPositions.current.set(viewKey, el.scrollTop);
+	};
 
 	// Another device can change the log, so a visible tab checks the revision
 	// on a timer and whenever it comes back to the foreground.
@@ -196,7 +214,11 @@ export function App({ user }: { user: AuthUser }) {
 	const { status: statusWord, empty: emptyHint } = COPY[filter];
 
 	return (
-		<div className={`page${menuOpen ? " menu-open" : ""}`}>
+		<div
+			ref={pageRef}
+			className={`page${menuOpen ? " menu-open" : ""}`}
+			onScroll={rememberScroll}
+		>
 			<div className="frame">
 				<div className="top-row">
 					<div className="top-left">
@@ -350,7 +372,7 @@ export function App({ user }: { user: AuthUser }) {
 						<Profile />
 					</aside>
 
-					<main className="main">
+					<main ref={mainRef} className="main" onScroll={rememberScroll}>
 						<div className="collection-head">
 							<div className="collection-title">
 								<h1>
@@ -367,53 +389,55 @@ export function App({ user }: { user: AuthUser }) {
 							</div>
 						</div>
 
-						{!ready ? (
-							<div className="state">
-								<span className="spin-ring" />
-								<p>Opening the log...</p>
-							</div>
-						) : bookmarks.length === 0 ? (
-							<div className="state empty">
-								<h2>No commits yet</h2>
-								<p>Paste a remote and commit it.</p>
-								<button className="add-btn" onClick={() => openAdd()}>
-									<Plus size={15} /> Commit the first remote
-								</button>
-							</div>
-						) : visible.length === 0 ? (
-							<div className="state empty">
-								<h2>No commits here</h2>
-								{selected ? (
-									<>
-										<p>
-											No {statusWord ? `${statusWord} ` : ""}commits in{" "}
-											<strong>#{selected.name}</strong>.
-										</p>
-										<button
-											className="ghost"
-											onClick={() => {
-												setFilter("all");
-												setBranch(null);
-											}}
-										>
-											Clear the filter
-										</button>
-									</>
-								) : (
-									<p>{emptyHint}</p>
-								)}
-							</div>
-						) : (
-							<div className="rows">
-								{visible.map((bookmark) => (
-									<BookmarkRow
-										key={bookmark.id}
-										bookmark={bookmark}
-										onRefreshAll={() => void icons.start()}
-									/>
-								))}
-							</div>
-						)}
+						<div className="view" key={viewKey}>
+							{!ready ? (
+								<div className="state">
+									<span className="spin-ring" />
+									<p>Opening the log...</p>
+								</div>
+							) : bookmarks.length === 0 ? (
+								<div className="state empty">
+									<h2>No commits yet</h2>
+									<p>Paste a remote and commit it.</p>
+									<button className="add-btn" onClick={() => openAdd()}>
+										<Plus size={15} /> Commit the first remote
+									</button>
+								</div>
+							) : visible.length === 0 ? (
+								<div className="state empty">
+									<h2>No commits here</h2>
+									{selected ? (
+										<>
+											<p>
+												No {statusWord ? `${statusWord} ` : ""}commits in{" "}
+												<strong>#{selected.name}</strong>.
+											</p>
+											<button
+												className="ghost"
+												onClick={() => {
+													setFilter("all");
+													setBranch(null);
+												}}
+											>
+												Clear the filter
+											</button>
+										</>
+									) : (
+										<p>{emptyHint}</p>
+									)}
+								</div>
+							) : (
+								<div className="rows">
+									{visible.map((bookmark) => (
+										<BookmarkRow
+											key={bookmark.id}
+											bookmark={bookmark}
+											onRefreshAll={() => void icons.start()}
+										/>
+									))}
+								</div>
+							)}
+						</div>
 					</main>
 				</div>
 			</div>

@@ -723,6 +723,10 @@ kbd {
 	-webkit-mask-image: none;
 	mask-image: none;
 }
+/* Filters and branches fade their list in instead of swapping hard. */
+.view {
+	animation: view-in 260ms ease-out;
+}
 
 .collection-head {
 	position: sticky;
@@ -1936,6 +1940,11 @@ kbd {
 	from {
 		opacity: 0;
 		transform: translate(-50%, 6px);
+	}
+}
+@keyframes view-in {
+	from {
+		opacity: 0;
 	}
 }
 
